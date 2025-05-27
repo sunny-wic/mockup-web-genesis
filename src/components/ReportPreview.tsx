@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -31,14 +30,8 @@ export const ReportPreview = ({ patientData, medicalData }: ReportPreviewProps) 
   return (
     <div className="space-y-6">
       <div className="flex justify-center space-x-4 mb-6">
-        <Button className="bg-teal-100 text-teal-800 hover:bg-teal-200">
-          Vorschau
-        </Button>
         <Button className="bg-teal-600 text-white hover:bg-teal-700">
           Speichern
-        </Button>
-        <Button className="bg-teal-600 text-white hover:bg-teal-700">
-          Bearbeiten
         </Button>
       </div>
 
