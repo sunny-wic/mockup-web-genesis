@@ -1,7 +1,5 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PatientForm } from "@/components/PatientForm";
 import { MedicalForm } from "@/components/MedicalForm";
@@ -39,48 +37,128 @@ const Index = () => {
     city: "München",
     insuranceType: "AOK",
     insuranceNumber: "5634523453",
-    examinationDate: "10.05.2025",
-    appointmentType: "Untersuchung"
+    examinationDate: "10.05.2024",
+    appointmentType: "Untersuchung",
   });
-
   const [medicalData, setMedicalData] = useState<MedicalData>({
-    anamnese: "Schmerzen rechtes Knie seit 3 Monaten\nVerschlechterung nach Belastung\nkeine vorherige OP\nsportlich aktiv (Joggen, 5-7x/Woche)",
-    befund: "Druckschmerz medialer Gelenkspalt\nBeweglichkeit eingeschränkt (Flexion 90°, Extension 0°)\nMRT: Innenmeniskusriss, Grad II",
-    diagnose: "Medialer Innenmeniskusriss rechts\nGonalgie rechts\nZustand nach chronischer Überlastung"
+    anamnese: "",
+    befund: "",
+    diagnose: "",
   });
 
-  const handleGenerate = () => {
-    setActiveTab("preview");
+  // IMPORTANT: For production, you should load this from an environment variable
+  // or a backend proxy, NOT directly hardcode it in client-side code.
+  const OPENAI_API_KEY = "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"; // REPLACE WITH YOUR ACTUAL OPENAI API KEY
+
+  const handleGenerate = async () => {
+    // Combine patientData and medicalData into a single prompt for the AI
+    const promptText = `Basierend auf den folgenden medizinischen Informationen des Patienten, erstellen Sie einen prägnanten und professionellen medizinischen Bericht. Stellen Sie sicher, dass die Ausgabe ein JSON-Objekt mit den Feldern 'anamnese', 'befund' und 'diagnose' ist.
+
+Eingegebene Anamnese: "${medicalData.anamnese}"
+Eingegebener Befund: "${medicalData.befund}"
+Eingegebene Diagnose: "${medicalData.diagnose}"
+
+Gewünschtes JSON-Ausgabeformat:
+{
+  "anamnese": "...",
+  "befund": "...",
+  "diagnose": "..."
+}`;
+
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${OPENAI_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: "gpt-3.5-turbo", // Or "gpt-4o", "gpt-4-turbo" etc.
+          messages: [
+            {
+              "role": "system",
+              "content": "You are a highly skilled medical assistant, generating concise and structured medical reports in German. Your output must be a JSON object containing 'anamnese', 'befund', and 'diagnose' fields. Ensure all output is in German."
+            },
+            {
+              "role": "user",
+              "content": promptText
+            }
+          ],
+          response_format: { "type": "json_object" }, // Crucial for strict JSON output
+          temperature: 0.0, // Set to 0 for more deterministic and factual responses
+          max_tokens: 500
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("OpenAI API Error:", errorData);
+        throw new Error(`OpenAI API responded with status ${response.status}: ${errorData.error.message || 'Unknown error'}`);
+      }
+
+      const aiResponse = await response.json();
+      console.log("Full OpenAI API Response:", aiResponse);
+
+      // Extract the content, which should be a stringified JSON
+      const contentString = aiResponse.choices[0]?.message?.content;
+
+      if (contentString) {
+        try {
+          const aiGeneratedContent = JSON.parse(contentString);
+
+          // Update the state with the AI-generated data
+          if (aiGeneratedContent.anamnese && aiGeneratedContent.befund && aiGeneratedContent.diagnose) {
+            setMedicalData({
+              anamnese: aiGeneratedContent.anamnese,
+              befund: aiGeneratedContent.befund,
+              diagnose: aiGeneratedContent.diagnose,
+            });
+            setActiveTab("preview"); // Switch to preview tab to show the AI-generated data
+          } else {
+            console.error("AI response did not contain expected 'anamnese', 'befund', or 'diagnose' fields. Raw content:", aiGeneratedContent);
+            alert("Fehler: Die KI-Antwort enthielt nicht die erwarteten medizinischen Felder.");
+            setActiveTab("input");
+          }
+        } catch (parseError) {
+          console.error("Failed to parse JSON from AI response content string:", parseError);
+          alert("Fehler: Die KI-Antwort konnte nicht als JSON verarbeitet werden.");
+          setActiveTab("input");
+        }
+      } else {
+        console.error("AI response content was empty or malformed.");
+        alert("Fehler: Die KI-Antwort war leer oder fehlerhaft.");
+        setActiveTab("input");
+      }
+    } catch (error) {
+      console.error("Error generating report:", error);
+      alert(`Fehler beim Generieren des Berichts: ${error.message}`);
+      setActiveTab("input");
+    }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen flex flex-col">
       <Header />
-      
-      <div className="container mx-auto px-4 py-6">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="sm">
-              <Menu className="h-4 w-4" />
-            </Button>
-            <h1 className="text-2xl font-bold text-teal-600">MedReport</h1>
-          </div>
-          
-          <div className="flex items-center space-x-4">
-            <span className="text-lg font-medium text-teal-700">Orthopädische Chirurgie Prof. Dr. Wölfl</span>
-            <Button variant="ghost" size="sm">
-              <User className="h-4 w-4" />
-            </Button>
-            <Button variant="ghost" size="sm">
-              <Settings className="h-4 w-4" />
-            </Button>
-          </div>
+      <div className="container mx-auto px-4 py-8 flex-1">
+        <div className="flex justify-end space-x-4 mb-6">
+          <Button variant="outline" className="text-gray-700 hover:text-teal-600">
+            <Menu className="h-5 w-5 mr-2" />
+            Menü
+          </Button>
+          <Button variant="outline" className="text-gray-700 hover:text-teal-600">
+            <User className="h-5 w-5 mr-2" />
+            Profil
+          </Button>
+          <Button variant="outline" className="text-gray-700 hover:text-teal-600">
+            <Settings className="h-5 w-5 mr-2" />
+            Einstellungen
+          </Button>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3 bg-gray-100 rounded-lg p-1 mb-6">
             <TabsTrigger value="input" className="data-[state=active]:bg-teal-500 data-[state=active]:text-white">
-              Dateneingabe
+              Eingabe
             </TabsTrigger>
             <TabsTrigger value="preview" className="data-[state=active]:bg-teal-500 data-[state=active]:text-white">
               Vorschau
@@ -92,18 +170,18 @@ const Index = () => {
 
           <TabsContent value="input" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <PatientForm 
-                patientData={patientData} 
-                setPatientData={setPatientData} 
+              <PatientForm
+                patientData={patientData}
+                setPatientData={setPatientData}
               />
-              <MedicalForm 
-                medicalData={medicalData} 
-                setMedicalData={setMedicalData} 
+              <MedicalForm
+                medicalData={medicalData}
+                setMedicalData={setMedicalData}
               />
             </div>
-            
+
             <div className="flex justify-center">
-              <Button 
+              <Button
                 onClick={handleGenerate}
                 className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 text-lg"
                 size="lg"
@@ -114,9 +192,9 @@ const Index = () => {
           </TabsContent>
 
           <TabsContent value="preview">
-            <ReportPreview 
-              patientData={patientData} 
-              medicalData={medicalData} 
+            <ReportPreview
+              patientData={patientData}
+              medicalData={medicalData}
             />
           </TabsContent>
 
