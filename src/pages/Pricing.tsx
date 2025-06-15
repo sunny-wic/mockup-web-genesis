@@ -24,7 +24,7 @@ const Pricing = () => {
     {
       name: "Standard",
       price: "75€",
-      period: "für bis zu 100 Berichte",
+      period: "100 Berichte",
       description: "Ideal für kleine bis mittlere Praxen",
       features: [
         "Bis zu 100 Berichte pro Monat",
@@ -40,7 +40,7 @@ const Pricing = () => {
     {
       name: "Premium",
       price: "200€",
-      period: "für bis zu 500 Berichte",
+      period: "500 Berichte",
       description: "Für große Praxen und Kliniken",
       features: [
         "Bis zu 500 Berichte pro Monat",
@@ -49,8 +49,7 @@ const Pricing = () => {
         "24/7 Premium Support",
         "Advanced Analytics & Reporting",
         "API-Zugang",
-        "Custom Integrationen",
-        "Dedicated Account Manager"
+        "Custom Integrationen"
       ],
       popular: false,
       buttonText: "Premium wählen"
