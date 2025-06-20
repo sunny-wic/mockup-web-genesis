@@ -1,73 +1,58 @@
-# Welcome to your Lovable project
+# MedReport – KI-gestützte medizinische Berichtserstellung
 
-## Project info
+MedReport ist eine moderne Webanwendung zur schnellen und strukturierten Erstellung medizinischer Berichte mit Unterstützung durch Künstliche Intelligenz (OpenAI). Die App richtet sich an Ärzt:innen und medizinisches Fachpersonal, die ihre Dokumentation effizienter gestalten möchten.
 
-**URL**: https://lovable.dev/projects/ffc044d8-bf42-4f97-bb53-11602a27fb0a
+## Lovable Projekt
+Dieses Projekt wurde mit [Lovable](https://lovable.dev/) erstellt und kann auch direkt dort bearbeitet und weiterentwickelt werden:
 
-## How can I edit this code?
+👉 [Zum Lovable-Projekt](https://lovable.dev/projects/ffc044d8-bf42-4f97-bb53-11602a27fb0a)
 
-There are several ways of editing your application.
+Änderungen, die du in Lovable vornimmst, werden automatisch in dieses Repository übernommen (und umgekehrt).
 
-**Use Lovable**
+## Features
+- **Eingabe von Patientendaten und medizinischen Informationen**
+- **Automatische Generierung von Anamnese, Befund, Diagnose und weiterem Vorgehen** durch KI
+- **Vorschau des Berichts** im ansprechenden Layout
+- **Download als PDF**
+- **Moderne UI mit React, Vite, Tailwind CSS**
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/ffc044d8-bf42-4f97-bb53-11602a27fb0a) and start prompting.
+## Installation & Start
 
-Changes made via Lovable will be committed automatically to this repo.
+### Voraussetzungen
+- [Node.js](https://nodejs.org/) (empfohlen: Installation via [nvm](https://github.com/nvm-sh/nvm#installing-and-updating))
+- npm (wird mit Node.js installiert)
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### Schritte
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# 1. Repository klonen
+ git clone <REPO_URL>
+ cd <PROJEKTORDNER>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# 2. Abhängigkeiten installieren
+npm install
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# 3. Entwicklungsserver starten
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Die App ist dann unter der im Terminal angezeigten Adresse (z.B. http://localhost:5173) erreichbar.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## OpenAI API Key
+Für die Nutzung der KI-Funktionalität ist ein OpenAI API Key erforderlich. Im aktuellen Stand ist dieser im Code hinterlegt. Für produktive Nutzung sollte der Key sicher verwaltet werden (z.B. über Umgebungsvariablen).
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
+## Technologien
+- React
 - Vite
 - TypeScript
-- React
-- shadcn-ui
 - Tailwind CSS
+- OpenAI API
+- jsPDF & html2canvas (für PDF-Export)
 
-## How can I deploy this project?
+## Lizenz
+MIT License
 
-Simply open [Lovable](https://lovable.dev/projects/ffc044d8-bf42-4f97-bb53-11602a27fb0a) and click on Share -> Publish.
+---
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+**Hinweis:**
+Diese App ist ein Beispielprojekt und nicht für den produktiven Einsatz in der Patientenversorgung freigegeben.
