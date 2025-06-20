@@ -24,6 +24,7 @@ interface MedicalData {
   anamnese: string;
   befund: string;
   diagnose: string;
+  weiteresVorgehen: string;
 }
 
 const Index = () => {
@@ -44,6 +45,7 @@ const Index = () => {
     anamnese: "",
     befund: "",
     diagnose: "",
+    weiteresVorgehen: "",
   });
 
   // IMPORTANT: For production, you should load this from an environment variable
@@ -62,7 +64,8 @@ Gewünschtes JSON-Ausgabeformat:
 {
   "anamnese": "...",
   "befund": "...",
-  "diagnose": "..."
+  "diagnose": "...",
+  "weiteresVorgehen": "..."
 }`;
 
     try {
@@ -107,11 +110,12 @@ Gewünschtes JSON-Ausgabeformat:
           const aiGeneratedContent = JSON.parse(contentString);
 
           // Update the state with the AI-generated data
-          if (aiGeneratedContent.anamnese && aiGeneratedContent.befund && aiGeneratedContent.diagnose) {
+          if (aiGeneratedContent.anamnese && aiGeneratedContent.befund && aiGeneratedContent.diagnose && aiGeneratedContent.weiteresVorgehen) {
             setMedicalData({
               anamnese: aiGeneratedContent.anamnese,
               befund: aiGeneratedContent.befund,
               diagnose: aiGeneratedContent.diagnose,
+              weiteresVorgehen: aiGeneratedContent.weiteresVorgehen,
             });
             setActiveTab("preview"); // Switch to preview tab to show the AI-generated data
           } else {

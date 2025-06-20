@@ -1,6 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import { useRef } from "react";
 
 interface PatientData {
   name: string;
@@ -19,6 +22,7 @@ interface MedicalData {
   anamnese: string;
   befund: string;
   diagnose: string;
+  weiteresVorgehen: string;
 }
 
 interface ReportPreviewProps {
@@ -27,16 +31,37 @@ interface ReportPreviewProps {
 }
 
 export const ReportPreview = ({ patientData, medicalData }: ReportPreviewProps) => {
+  const reportRef = useRef<HTMLDivElement>(null);
+
+  const handleDownloadPDF = async () => {
+    if (!reportRef.current) return;
+    const canvas = await html2canvas(reportRef.current);
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF({
+      orientation: "p",
+      unit: "mm",
+      format: "a4"
+    });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    // Bildgröße anpassen, damit es auf die Seite passt
+    const imgProps = pdf.getImageProperties(imgData);
+    const pdfWidth = pageWidth;
+    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+    pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+    pdf.save("Bericht.pdf");
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-center space-x-4 mb-6">
-        <Button className="bg-teal-600 text-white hover:bg-teal-700">
+        <Button onClick={handleDownloadPDF} className="bg-teal-600 text-white hover:bg-teal-700">
           Speichern
         </Button>
       </div>
 
       <Card className="max-w-4xl mx-auto">
-        <CardContent className="p-8 space-y-6">
+        <CardContent className="p-8 space-y-6" ref={reportRef}>
           <div className="text-center space-y-2">
             <h1 className="text-2xl font-bold">Orthopädische Chirurgie - Prof. Dr. Wölfl</h1>
             <p className="text-lg">Isartorplatz 4</p>
@@ -90,7 +115,7 @@ export const ReportPreview = ({ patientData, medicalData }: ReportPreviewProps) 
             <div>
               <h3 className="font-semibold text-lg mb-2 text-teal-700">Weiteres Vorgehen</h3>
               <div className="bg-gray-50 p-4 rounded-lg">
-                <p>Wir empfehlen ein konservatives Vorgehen mit gezielter Physiotherapie zur Stabilisierung und Entlastung des Kniegelenks. Bei ausbleibender Besserung ist die Indikation zur arthroskopischen Versorgung zu prüfen.</p>
+                <p className="whitespace-pre-line">{medicalData.weiteresVorgehen}</p>
               </div>
             </div>
           </div>
