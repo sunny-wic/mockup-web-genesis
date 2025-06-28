@@ -50,11 +50,65 @@ const Index = () => {
 
   // IMPORTANT: For production, you should load this from an environment variable
   // or a backend proxy, NOT directly hardcode it in client-side code.
-  const OPENAI_API_KEY = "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"; // REPLACE WITH YOUR ACTUAL OPENAI API KEY
+  const OPENAI_API_KEY = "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";
 
   const handleGenerate = async () => {
     // Combine patientData and medicalData into a single prompt for the AI
-    const promptText = `Basierend auf den folgenden medizinischen Informationen des Patienten, erstellen Sie einen prägnanten und professionellen medizinischen Bericht. Stellen Sie sicher, dass die Ausgabe ein JSON-Objekt mit den Feldern 'anamnese', 'befund' und 'diagnose' ist.
+    const promptText = `Du bist ein erfahrener medizinischer Dokumentationsassistent.
+                        Deine Aufgabe ist es, aus stichpunktartigen Notizen strukturierte, professionelle medizinische Texte zu erstellen – im Stil deutscher Arztberichte.
+                        Gib ausschließlich ein valides JSON-Objekt mit den Feldern anamnese, befund, diagnose und weiteresVorgehen zurück.
+                        Das Feld 'weiteresVorgehen' soll immer von dir vollständig ergänzt werden
+                        Verwende medizinisch präzise, formelle Sprache.
+                        Wenn ein Feld leer ist, formuliere es anhand der anderen Daten sinnvoll selbst.
+
+Hier sind Beispiele für Eingaben und Ausgaben:
+
+Beispiel-Eingabe 1:
+{
+  "anamnese": "schmerz re knie seit wochen, wird schlimmer beim treppen steigen. kein unfall. patella knackt",
+  "befund": "druck medial + lateral. kein erguss. gangbild leicht hinkend.",
+  "diagnose": "",
+}
+
+Beispiel-Ausgabe 1:
+{
+  "anamnese": "Die Patientin berichtet über seit mehreren Wochen zunehmende Schmerzen im rechten Knie, insbesondere beim Treppensteigen. Es liegt kein Unfallereignis vor. Gelegentliches Klicken im Bereich der Patella wird angegeben.",
+  "befund": "Druckschmerz medial und lateral des rechten Kniegelenks. Kein Nachweis eines Ergusses. Gangbild leicht antalgisch verändert.",
+  "diagnose": "Verdacht auf retropatelläres Schmerzsyndrom",
+  "weiteresVorgehen": "Bildgebung mittels Röntgen zur weiteren Abklärung. Temporäre Sportkarenz empfohlen. Symptomatische Therapie mit Kälteanwendung und entzündungshemmenden Medikamenten."
+}
+
+Beispiel-Eingabe 2:
+{
+  "anamnese": "li schulter tut weh, vor allem wenn über kopf, nachts schlechter, schmerz ausstrahlung in arm?",
+  "befund": "painfull arc ja. druck supraspinatus. kraft vermindert bei abduktion",
+  "diagnose": ""
+}
+Beispiel-Ausgabe 2
+{
+  "anamnese": "Der Patient beschreibt Schmerzen in der linken Schulter, die insbesondere bei Überkopfbewegungen sowie in der Nacht auftreten. Es besteht eine gelegentliche Schmerzausstrahlung in den linken Oberarm.",
+  "befund": "Painful Arc-Test positiv. Druckschmerz über der Supraspinatussehne. Abduktionskraft im Seitenvergleich vermindert.",
+  "diagnose": "Tendinopathie der Supraspinatussehne links",
+  "weiteresVorgehen": "Einleitung einer physiotherapeutischen Behandlung mit Schwerpunkt auf Schulterstabilisierung. Kühlung und schmerzlindernde Medikation empfohlen. Verlaufskontrolle in 2–3 Wochen."
+}
+
+Beispiel-Eingabe 3
+{
+    "anamnese": "Seit ca 1 woche schmerzen linke wade, fühlt sich hart an, kein trauma, keine rötung, manchmal spannungsgefühl, eher abends schlimmer"
+    "befund": palpation: muskel hart, kein druckschmerz tief, keine überwärmung, keine sichtbare schwellung, haut normal, keine varikose sichtbar
+    "diagnose": vermutl. muskelverhärtung / muskelzerrung?, ausschluss thrombose notwendig
+}
+
+Beispiel-Ausgabe 3
+{
+  "anamnese": "Die Patientin berichtet über seit etwa einer Woche bestehende Schmerzen in der linken Wade mit einem Spannungsgefühl, insbesondere abends. Es besteht kein erinnerliches Trauma, keine Rötung oder Schwellung.",
+  "befund": "Bei Palpation zeigt sich eine erhöhte Muskeltonus der linken Wade ohne Druckschmerz in der Tiefe. Keine Überwärmung, Hauterscheinungen oder sichtbare Varikosis.",
+  "diagnose": "Muskelverhärtung der linken Wade. Eine tiefe Beinvenenthrombose muss differentialdiagnostisch ausgeschlossen werden.",
+  "weiteresVorgehen": "Zur sicheren Abklärung wird eine Duplex-Sonographie der Beinvenen empfohlen. Bis zum Ausschluss einer Thrombose ist körperliche Schonung angezeigt. Bei negativem Befund: lokale Wärme, Dehnübungen und ggf. Physiotherapie. Wiedervorstellung bei Progredienz oder neuen Symptomen."
+}
+
+
+Jetzt folgt die Eingabe:
 
 Eingegebene Anamnese: "${medicalData.anamnese}"
 Eingegebener Befund: "${medicalData.befund}"
