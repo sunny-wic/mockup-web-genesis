@@ -1,6 +1,7 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { useRef } from "react";
@@ -28,9 +29,10 @@ interface MedicalData {
 interface ReportPreviewProps {
   patientData: PatientData;
   medicalData: MedicalData;
+  setMedicalData?: (data: MedicalData) => void;
 }
 
-export const ReportPreview = ({ patientData, medicalData }: ReportPreviewProps) => {
+export const ReportPreview = ({ patientData, medicalData, setMedicalData }: ReportPreviewProps) => {
   const reportRef = useRef<HTMLDivElement>(null);
 
   const handleDownloadPDF = async () => {
@@ -50,6 +52,12 @@ export const ReportPreview = ({ patientData, medicalData }: ReportPreviewProps) 
     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
     pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
     pdf.save("Bericht.pdf");
+  };
+
+  const updateField = (field: keyof MedicalData, value: string) => {
+    if (setMedicalData) {
+      setMedicalData({ ...medicalData, [field]: value });
+    }
   };
 
   return (
@@ -94,28 +102,64 @@ export const ReportPreview = ({ patientData, medicalData }: ReportPreviewProps) 
             <div>
               <h3 className="font-semibold text-lg mb-2 text-teal-700">Anamnese</h3>
               <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="whitespace-pre-line">{medicalData.anamnese}</p>
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.anamnese}
+                    onChange={(e) => updateField('anamnese', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    placeholder="Anamnese eingeben..."
+                  />
+                ) : (
+                  <p className="whitespace-pre-line">{medicalData.anamnese}</p>
+                )}
               </div>
             </div>
 
             <div>
               <h3 className="font-semibold text-lg mb-2 text-teal-700">Befund</h3>
               <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="whitespace-pre-line">{medicalData.befund}</p>
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.befund}
+                    onChange={(e) => updateField('befund', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    placeholder="Befund eingeben..."
+                  />
+                ) : (
+                  <p className="whitespace-pre-line">{medicalData.befund}</p>
+                )}
               </div>
             </div>
 
             <div>
               <h3 className="font-semibold text-lg mb-2 text-teal-700">Diagnose</h3>
               <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="whitespace-pre-line">{medicalData.diagnose}</p>
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.diagnose}
+                    onChange={(e) => updateField('diagnose', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    placeholder="Diagnose eingeben..."
+                  />
+                ) : (
+                  <p className="whitespace-pre-line">{medicalData.diagnose}</p>
+                )}
               </div>
             </div>
 
             <div>
               <h3 className="font-semibold text-lg mb-2 text-teal-700">Weiteres Vorgehen</h3>
               <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="whitespace-pre-line">{medicalData.weiteresVorgehen}</p>
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.weiteresVorgehen}
+                    onChange={(e) => updateField('weiteresVorgehen', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    placeholder="Weiteres Vorgehen eingeben..."
+                  />
+                ) : (
+                  <p className="whitespace-pre-line">{medicalData.weiteresVorgehen}</p>
+                )}
               </div>
             </div>
           </div>

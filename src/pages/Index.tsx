@@ -253,6 +253,7 @@ Gewünschtes JSON-Ausgabeformat:
             <ReportPreview
               patientData={patientData}
               medicalData={medicalData}
+              setMedicalData={setMedicalData}
             />
           </TabsContent>
 
