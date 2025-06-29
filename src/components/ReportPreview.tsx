@@ -37,21 +37,100 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
 
   const handleDownloadPDF = async () => {
     if (!reportRef.current) return;
-    const canvas = await html2canvas(reportRef.current);
-    const imgData = canvas.toDataURL("image/png");
-    const pdf = new jsPDF({
-      orientation: "p",
-      unit: "mm",
-      format: "a4"
+    
+    // Create a temporary clone for PDF generation with proper styling
+    const originalElement = reportRef.current;
+    const clonedElement = originalElement.cloneNode(true) as HTMLElement;
+    
+    // Apply styles to ensure text wrapping in PDF
+    clonedElement.style.width = '210mm'; // A4 width
+    clonedElement.style.maxWidth = '210mm';
+    clonedElement.style.padding = '20mm';
+    clonedElement.style.backgroundColor = 'white';
+    clonedElement.style.position = 'absolute';
+    clonedElement.style.left = '-9999px';
+    clonedElement.style.top = '0';
+    
+    // Style all text areas and paragraphs for proper wrapping
+    const textElements = clonedElement.querySelectorAll('textarea, p');
+    textElements.forEach((element) => {
+      const htmlElement = element as HTMLElement;
+      htmlElement.style.wordWrap = 'break-word';
+      htmlElement.style.whiteSpace = 'pre-wrap';
+      htmlElement.style.width = '100%';
+      htmlElement.style.maxWidth = '100%';
+      
+      // Replace textareas with divs containing the text for PDF
+      if (element.tagName === 'TEXTAREA') {
+        const textarea = element as HTMLTextAreaElement;
+        const div = document.createElement('div');
+        div.textContent = textarea.value;
+        div.style.cssText = textarea.style.cssText;
+        div.style.minHeight = '60px';
+        div.style.wordWrap = 'break-word';
+        div.style.whiteSpace = 'pre-wrap';
+        div.style.padding = '8px';
+        div.style.backgroundColor = '#f9fafb';
+        div.style.borderRadius = '6px';
+        textarea.parentNode?.replaceChild(div, textarea);
+      }
     });
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    // Bildgröße anpassen, damit es auf die Seite passt
-    const imgProps = pdf.getImageProperties(imgData);
-    const pdfWidth = pageWidth;
-    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-    pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-    pdf.save("Bericht.pdf");
+    
+    // Append to body temporarily
+    document.body.appendChild(clonedElement);
+    
+    try {
+      const canvas = await html2canvas(clonedElement, {
+        scale: 2, // Higher resolution
+        useCORS: true,
+        allowTaint: true,
+        width: clonedElement.scrollWidth,
+        height: clonedElement.scrollHeight,
+        scrollX: 0,
+        scrollY: 0,
+      });
+      
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({
+        orientation: "p",
+        unit: "mm",
+        format: "a4"
+      });
+      
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pageWidth;
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      
+      // If content is taller than one page, split it
+      if (pdfHeight > pageHeight) {
+        let position = 0;
+        while (position < pdfHeight) {
+          if (position > 0) {
+            pdf.addPage();
+          }
+          
+          pdf.addImage(
+            imgData,
+            "PNG",
+            0,
+            -position,
+            pdfWidth,
+            pdfHeight
+          );
+          
+          position += pageHeight;
+        }
+      } else {
+        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      }
+      
+      pdf.save("Arztbericht.pdf");
+    } finally {
+      // Clean up
+      document.body.removeChild(clonedElement);
+    }
   };
 
   const updateField = (field: keyof MedicalData, value: string) => {
@@ -64,7 +143,7 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
     <div className="space-y-6">
       <div className="flex justify-center space-x-4 mb-6">
         <Button onClick={handleDownloadPDF} className="bg-teal-600 text-white hover:bg-teal-700">
-          Speichern
+          Als PDF speichern
         </Button>
       </div>
 
@@ -106,11 +185,12 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
                   <Textarea
                     value={medicalData.anamnese}
                     onChange={(e) => updateField('anamnese', e.target.value)}
-                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
                     placeholder="Anamnese eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
                   />
                 ) : (
-                  <p className="whitespace-pre-line">{medicalData.anamnese}</p>
+                  <p className="whitespace-pre-line break-words">{medicalData.anamnese}</p>
                 )}
               </div>
             </div>
@@ -122,11 +202,12 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
                   <Textarea
                     value={medicalData.befund}
                     onChange={(e) => updateField('befund', e.target.value)}
-                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
                     placeholder="Befund eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
                   />
                 ) : (
-                  <p className="whitespace-pre-line">{medicalData.befund}</p>
+                  <p className="whitespace-pre-line break-words">{medicalData.befund}</p>
                 )}
               </div>
             </div>
@@ -138,11 +219,12 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
                   <Textarea
                     value={medicalData.diagnose}
                     onChange={(e) => updateField('diagnose', e.target.value)}
-                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
                     placeholder="Diagnose eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
                   />
                 ) : (
-                  <p className="whitespace-pre-line">{medicalData.diagnose}</p>
+                  <p className="whitespace-pre-line break-words">{medicalData.diagnose}</p>
                 )}
               </div>
             </div>
@@ -154,11 +236,12 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
                   <Textarea
                     value={medicalData.weiteresVorgehen}
                     onChange={(e) => updateField('weiteresVorgehen', e.target.value)}
-                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none"
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
                     placeholder="Weiteres Vorgehen eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
                   />
                 ) : (
-                  <p className="whitespace-pre-line">{medicalData.weiteresVorgehen}</p>
+                  <p className="whitespace-pre-line break-words">{medicalData.weiteresVorgehen}</p>
                 )}
               </div>
             </div>
