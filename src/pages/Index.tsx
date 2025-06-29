@@ -63,6 +63,7 @@ const Index = () => {
 
 Hier sind Beispiele für Eingaben und Ausgaben:
 
+
 Beispiel-Eingabe 1:
 {
   "anamnese": "schmerz re knie seit wochen, wird schlimmer beim treppen steigen. kein unfall. patella knackt",

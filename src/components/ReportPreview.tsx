@@ -262,7 +262,7 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
       {/* Main Report Preview */}
       <div className="flex-1 space-y-6">
         <div className="flex justify-center space-x-4 mb-6">
-          <Button onClick={handleSave} className="bg-green-600 text-white hover:bg-green-700">
+          <Button onClick={handleSave} className="bg-gray-600 text-white hover:bg-gray-700">
             <Save className="h-4 w-4 mr-2" />
             Speichern
           </Button>

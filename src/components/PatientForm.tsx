@@ -42,6 +42,8 @@ export const PatientForm = ({ patientData, setPatientData }: PatientFormProps) =
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Max Mustermann">Max Mustermann</SelectItem>
+                    <SelectItem value="Anna Schmidt">Anna Schmidt</SelectItem>
+                    <SelectItem value="Peter Weber">Peter Weber</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
