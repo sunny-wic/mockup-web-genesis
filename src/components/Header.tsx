@@ -38,6 +38,26 @@ export const Header = () => {
               >
                 Pricing
               </Link>
+              <Link
+                to="/ourStory"
+                className={`text-lg font-medium transition-colors ${
+                  location.pathname === '/ourStory'
+                    ? 'text-teal-600'
+                    : 'text-gray-700 hover:text-teal-600'
+                }`}
+              >
+                Our Story
+              </Link>
+              <Link
+                to="/contact"
+                className={`text-lg font-medium transition-colors ${
+                  location.pathname === '/contact'
+                    ? 'text-teal-600'
+                    : 'text-gray-700 hover:text-teal-600'
+                }`}
+              >
+                Contact
+              </Link>
             </nav>
           </div>
           

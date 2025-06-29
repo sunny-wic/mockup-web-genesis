@@ -223,7 +223,7 @@ Gewünschtes JSON-Ausgabeformat:
               Vorschau
             </TabsTrigger>
             <TabsTrigger value="edit" className="data-[state=active]:bg-teal-500 data-[state=active]:text-white">
-              Bearbeiten
+              Dashboard
             </TabsTrigger>
           </TabsList>
 
@@ -258,9 +258,9 @@ Gewünschtes JSON-Ausgabeformat:
             />
           </TabsContent>
 
-          <TabsContent value="edit">
+          <TabsContent value="dashboard">
             <div className="text-center py-12">
-              <p className="text-gray-500">Bearbeitungsmodus wird in zukünftigen Versionen implementiert</p>
+              <p className="text-gray-500">Dashboard wird in zukünftigen Versionen implementiert</p>
             </div>
           </TabsContent>
         </Tabs>
