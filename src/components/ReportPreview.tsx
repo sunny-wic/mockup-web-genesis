@@ -38,98 +38,163 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
   const handleDownloadPDF = async () => {
     if (!reportRef.current) return;
     
-    // Create a temporary clone for PDF generation with proper styling
-    const originalElement = reportRef.current;
-    const clonedElement = originalElement.cloneNode(true) as HTMLElement;
-    
-    // Apply styles to ensure text wrapping in PDF
-    clonedElement.style.width = '210mm'; // A4 width
-    clonedElement.style.maxWidth = '210mm';
-    clonedElement.style.padding = '20mm';
-    clonedElement.style.backgroundColor = 'white';
-    clonedElement.style.position = 'absolute';
-    clonedElement.style.left = '-9999px';
-    clonedElement.style.top = '0';
-    
-    // Style all text areas and paragraphs for proper wrapping
-    const textElements = clonedElement.querySelectorAll('textarea, p');
-    textElements.forEach((element) => {
-      const htmlElement = element as HTMLElement;
-      htmlElement.style.wordWrap = 'break-word';
-      htmlElement.style.whiteSpace = 'pre-wrap';
-      htmlElement.style.width = '100%';
-      htmlElement.style.maxWidth = '100%';
-      
-      // Replace textareas with divs containing the text for PDF
-      if (element.tagName === 'TEXTAREA') {
-        const textarea = element as HTMLTextAreaElement;
-        const div = document.createElement('div');
-        div.textContent = textarea.value;
-        div.style.cssText = textarea.style.cssText;
-        div.style.minHeight = '60px';
-        div.style.wordWrap = 'break-word';
-        div.style.whiteSpace = 'pre-wrap';
-        div.style.padding = '8px';
-        div.style.backgroundColor = '#f9fafb';
-        div.style.borderRadius = '6px';
-        textarea.parentNode?.replaceChild(div, textarea);
-      }
+    const pdf = new jsPDF({
+      orientation: "p",
+      unit: "mm",
+      format: "a4"
     });
     
-    // Append to body temporarily
-    document.body.appendChild(clonedElement);
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 20; // 20mm margin on all sides
+    const contentWidth = pageWidth - (2 * margin);
+    const lineHeight = 6;
+    const sectionSpacing = 8;
+    let currentY = margin;
     
-    try {
-      const canvas = await html2canvas(clonedElement, {
-        scale: 2, // Higher resolution
-        useCORS: true,
-        allowTaint: true,
-        width: clonedElement.scrollWidth,
-        height: clonedElement.scrollHeight,
-        scrollX: 0,
-        scrollY: 0,
-      });
+    // Helper function to add text with automatic page breaks
+    const addTextToPDF = (text: string, fontSize: number = 10, isBold: boolean = false) => {
+      pdf.setFontSize(fontSize);
+      pdf.setFont("helvetica", isBold ? "bold" : "normal");
       
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({
-        orientation: "p",
-        unit: "mm",
-        format: "a4"
-      });
+      const lines = pdf.splitTextToSize(text, contentWidth);
+      const textHeight = lines.length * lineHeight;
       
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const imgProps = pdf.getImageProperties(imgData);
-      const pdfWidth = pageWidth;
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      
-      // If content is taller than one page, split it
-      if (pdfHeight > pageHeight) {
-        let position = 0;
-        while (position < pdfHeight) {
-          if (position > 0) {
-            pdf.addPage();
-          }
-          
-          pdf.addImage(
-            imgData,
-            "PNG",
-            0,
-            -position,
-            pdfWidth,
-            pdfHeight
-          );
-          
-          position += pageHeight;
-        }
-      } else {
-        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      // Check if we need a new page
+      if (currentY + textHeight > pageHeight - margin) {
+        pdf.addPage();
+        currentY = margin;
       }
       
+      pdf.text(lines, margin, currentY);
+      currentY += textHeight;
+    };
+    
+    // Helper function to add a section with title and content
+    const addSection = (title: string, content: string) => {
+      const titleHeight = lineHeight;
+      const contentLines = pdf.splitTextToSize(content, contentWidth);
+      const contentHeight = contentLines.length * lineHeight;
+      const totalSectionHeight = titleHeight + contentHeight + sectionSpacing;
+      
+      // Check if entire section fits on current page
+      if (currentY + totalSectionHeight > pageHeight - margin) {
+        pdf.addPage();
+        currentY = margin;
+      }
+      
+      // Add title
+      pdf.setFontSize(12);
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(0, 128, 128); // Teal color
+      pdf.text(title, margin, currentY);
+      currentY += titleHeight + 2;
+      
+      // Add content
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0, 0, 0); // Black color
+      pdf.text(contentLines, margin, currentY);
+      currentY += contentHeight + sectionSpacing;
+    };
+    
+    try {
+      // Header
+      pdf.setFontSize(16);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Orthopädische Chirurgie - Prof. Dr. Wölfl", margin, currentY);
+      currentY += 8;
+      
+      pdf.setFontSize(12);
+      pdf.setFont("helvetica", "normal");
+      pdf.text("Isartorplatz 4", margin, currentY);
+      currentY += 6;
+      pdf.text("80331 München", margin, currentY);
+      currentY += 12;
+      
+      // Report title and doctor info
+      pdf.setFontSize(14);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Ärztlicher Bericht", margin, currentY);
+      currentY += 8;
+      
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.text("Behandelnder Arzt: Prof. Dr. Wölfl", margin, currentY);
+      currentY += 6;
+      pdf.text("Fachrichtung: Orthopädische Chirurgie", margin, currentY);
+      currentY += 12;
+      
+      // Patient info
+      pdf.setFontSize(12);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Patient:", margin, currentY);
+      currentY += 8;
+      
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      const patientInfo = [
+        `Name: ${patientData.name}`,
+        `Geburtsdatum: ${patientData.birthDate}`,
+        `Geschlecht: ${patientData.gender}`,
+        `Adresse: ${patientData.street}, ${patientData.plz} ${patientData.city}`,
+        `Krankenkasse: ${patientData.insuranceType}`,
+        `Versichertennummer: ${patientData.insuranceNumber}`
+      ];
+      
+      patientInfo.forEach(info => {
+        if (currentY > pageHeight - margin - lineHeight) {
+          pdf.addPage();
+          currentY = margin;
+        }
+        pdf.text(info, margin, currentY);
+        currentY += 6;
+      });
+      
+      currentY += 6;
+      
+      // Medical sections
+      if (medicalData.anamnese.trim()) {
+        addSection("Anamnese", medicalData.anamnese);
+      }
+      
+      if (medicalData.befund.trim()) {
+        addSection("Befund", medicalData.befund);
+      }
+      
+      if (medicalData.diagnose.trim()) {
+        addSection("Diagnose", medicalData.diagnose);
+      }
+      
+      if (medicalData.weiteresVorgehen.trim()) {
+        addSection("Weiteres Vorgehen", medicalData.weiteresVorgehen);
+      }
+      
+      // Signature section
+      currentY += 6;
+      if (currentY > pageHeight - margin - 30) {
+        pdf.addPage();
+        currentY = margin;
+      }
+      
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0, 0, 0);
+      pdf.text("Mit freundlichen Grüßen", margin, currentY);
+      currentY += 12;
+      
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Prof. Dr. Wölfl", margin, currentY);
+      currentY += 6;
+      
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0, 128, 128);
+      pdf.text("Facharzt für Orthopädische Chirurgie", margin, currentY);
+      
       pdf.save("Arztbericht.pdf");
-    } finally {
-      // Clean up
-      document.body.removeChild(clonedElement);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      alert("Fehler beim Erstellen der PDF-Datei.");
     }
   };
 
