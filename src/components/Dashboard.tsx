@@ -209,9 +209,9 @@ export const Dashboard = () => {
           <CardContent className="space-y-4">
             <div className="flex justify-between items-center">
               <span className="text-sm">Verfügbare Berichte</span>
-              <span className="text-sm font-medium">676/1000</span>
+              <span className="text-sm font-medium">176/500</span>
             </div>
-            <Progress value={67.6} className="h-2" />
+            <Progress value={35.2} className="h-2" />
             <div className="text-xs text-muted-foreground">
               Nächste Abrechnung: 01.02.2024 (Pro Plan)
             </div>

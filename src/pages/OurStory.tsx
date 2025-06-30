@@ -56,7 +56,8 @@ const OurStory = () => {
               Unser Team
             </h2>
             <p className="text-lg text-gray-600 mb-8">
-              Entwickelt von Ärzten und Technologen, die verstehen, was im Praxisalltag wirklich gebraucht wird.
+              Unser Team besteht aus erfahrenen Ärzten, Softwareentwicklern und KI-Experten, 
+              die gemeinsam verstehen, was im Praxisalltag wirklich gebraucht wird.
             </p>
             <Button size="lg" className="bg-teal-600 hover:bg-teal-700">
               Kontakt aufnehmen
