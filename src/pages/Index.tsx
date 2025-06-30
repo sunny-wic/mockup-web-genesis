@@ -6,6 +6,8 @@ import { MedicalForm } from "@/components/MedicalForm";
 import { ReportPreview } from "@/components/ReportPreview";
 import { Header } from "@/components/Header";
 import { Menu, User, Settings } from "lucide-react";
+import { PatientProfiles } from "@/components/PatientProfiles";
+import { Dashboard } from "@/components/Dashboard";
 
 interface PatientData {
   name: string;
@@ -222,21 +224,27 @@ Gewünschtes JSON-Ausgabeformat:
             <TabsTrigger value="preview" className="data-[state=active]:bg-teal-500 data-[state=active]:text-white">
               Vorschau
             </TabsTrigger>
-            <TabsTrigger value="edit" className="data-[state=active]:bg-teal-500 data-[state=active]:text-white">
+            <TabsTrigger value="dashboard" className="data-[state=active]:bg-teal-500 data-[state=active]:text-white">
               Dashboard
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="input" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <PatientForm
-                patientData={patientData}
-                setPatientData={setPatientData}
-              />
-              <MedicalForm
-                medicalData={medicalData}
-                setMedicalData={setMedicalData}
-              />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <PatientForm
+                  patientData={patientData}
+                  setPatientData={setPatientData}
+                />
+                <MedicalForm
+                  medicalData={medicalData}
+                  setMedicalData={setMedicalData}
+                />
+              </div>
+              
+              <div className="lg:col-span-1">
+                <PatientProfiles />
+              </div>
             </div>
 
             <div className="flex justify-center">
@@ -259,9 +267,7 @@ Gewünschtes JSON-Ausgabeformat:
           </TabsContent>
 
           <TabsContent value="dashboard">
-            <div className="text-center py-12">
-              <p className="text-gray-500">Dashboard wird in zukünftigen Versionen implementiert</p>
-            </div>
+            <Dashboard />
           </TabsContent>
         </Tabs>
       </div>

@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Save } from "lucide-react";
 import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
 import { useRef } from "react";
 
 interface PatientData {
@@ -172,7 +171,7 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
       addSection("Weiteres Vorgehen", medicalData.weiteresVorgehen);
       
       // Signature section with reduced spacing
-      currentY += 2; // Reduced from 6
+      currentY += 6; // Reduced spacing
       if (currentY > pageHeight - margin - 30) {
         pdf.addPage();
         currentY = margin;
@@ -211,174 +210,125 @@ export const ReportPreview = ({ patientData, medicalData, setMedicalData }: Repo
     }
   };
 
-  // Mock patient profiles data
-  const patientProfiles = [
-    {
-      name: "Max Mustermann",
-      lastVisit: "10.05.2024",
-      diagnosis: "Muskelverhärtung der linken Wade",
-      status: "Aktuelle Behandlung"
-    },
-    {
-      name: "Anna Schmidt",
-      lastVisit: "08.05.2024",
-      diagnosis: "Kniegelenkarthrose",
-      status: "Nachsorge"
-    },
-    {
-      name: "Peter Weber",
-      lastVisit: "05.05.2024",
-      diagnosis: "Schulterimpingement",
-      status: "Abgeschlossen"
-    }
-  ];
-
   return (
-    <div className="flex space-x-6">
-      {/* Patient Profiles Sidebar */}
-      <div className="w-80 space-y-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Patientenprofile</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {patientProfiles.map((profile, index) => (
-              <div key={index} className="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                <div className="font-medium text-sm">{profile.name}</div>
-                <div className="text-xs text-gray-500">Letzter Besuch: {profile.lastVisit}</div>
-                <div className="text-xs text-gray-600 mt-1">{profile.diagnosis}</div>
-                <div className={`text-xs mt-1 ${
-                  profile.status === 'Aktuelle Behandlung' ? 'text-teal-600' :
-                  profile.status === 'Nachsorge' ? 'text-orange-600' : 'text-gray-500'
-                }`}>
-                  {profile.status}
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+    <div className="flex-1 space-y-6">
+      <div className="flex justify-center space-x-4 mb-6">
+        <Button onClick={handleSave} className="bg-gray-600 text-white hover:bg-gray-700">
+          <Save className="h-4 w-4 mr-2" />
+          Speichern
+        </Button>
+        <Button onClick={handleDownloadPDF} className="bg-teal-600 text-white hover:bg-teal-700">
+          Als PDF speichern
+        </Button>
       </div>
 
-      {/* Main Report Preview */}
-      <div className="flex-1 space-y-6">
-        <div className="flex justify-center space-x-4 mb-6">
-          <Button onClick={handleSave} className="bg-gray-600 text-white hover:bg-gray-700">
-            <Save className="h-4 w-4 mr-2" />
-            Speichern
-          </Button>
-          <Button onClick={handleDownloadPDF} className="bg-teal-600 text-white hover:bg-teal-700">
-            Als PDF speichern
-          </Button>
-        </div>
+      <Card className="max-w-4xl mx-auto">
+        <CardContent className="p-8 space-y-6" ref={reportRef}>
+          <div className="text-center space-y-2">
+            <h1 className="text-2xl font-bold">Orthopädische Chirurgie - Prof. Dr. Wölfl</h1>
+            <p className="text-lg">Isartorplatz 4</p>
+            <p className="text-lg">80331 München</p>
+          </div>
 
-        <Card className="max-w-4xl mx-auto">
-          <CardContent className="p-8 space-y-6" ref={reportRef}>
-            <div className="text-center space-y-2">
-              <h1 className="text-2xl font-bold">Orthopädische Chirurgie - Prof. Dr. Wölfl</h1>
-              <p className="text-lg">Isartorplatz 4</p>
-              <p className="text-lg">80331 München</p>
-            </div>
+          <div className="border-b pb-4">
+            <h2 className="text-xl font-semibold mb-2">Ärztlicher Bericht</h2>
+            <p><strong>Behandelnder Arzt:</strong> Prof. Dr. Wölfl</p>
+            <p><strong>Fachrichtung:</strong> Orthopädische Chirurgie</p>
+          </div>
 
-            <div className="border-b pb-4">
-              <h2 className="text-xl font-semibold mb-2">Ärztlicher Bericht</h2>
-              <p><strong>Behandelnder Arzt:</strong> Prof. Dr. Wölfl</p>
-              <p><strong>Fachrichtung:</strong> Orthopädische Chirurgie</p>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold text-lg mb-2">Patient:</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p><strong>Name:</strong> {patientData.name}</p>
-                    <p><strong>Geburtsdatum:</strong> {patientData.birthDate}</p>
-                    <p><strong>Geschlecht:</strong> {patientData.gender}</p>
-                    <p><strong>Adresse:</strong> {patientData.street}, {patientData.plz} {patientData.city}</p>
-                  </div>
-                  <div>
-                    <p><strong>Krankenkasse:</strong> {patientData.insuranceType}</p>
-                    <p><strong>Versichertennummer:</strong> {patientData.insuranceNumber}</p>
-                  </div>
+          <div className="space-y-4">
+            <div>
+              <h3 className="font-semibold text-lg mb-2">Patient:</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p><strong>Name:</strong> {patientData.name}</p>
+                  <p><strong>Geburtsdatum:</strong> {patientData.birthDate}</p>
+                  <p><strong>Geschlecht:</strong> {patientData.gender}</p>
+                  <p><strong>Adresse:</strong> {patientData.street}, {patientData.plz} {patientData.city}</p>
                 </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold text-lg mb-2 text-teal-700">Anamnese</h3>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  {setMedicalData ? (
-                    <Textarea
-                      value={medicalData.anamnese}
-                      onChange={(e) => updateField('anamnese', e.target.value)}
-                      className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
-                      placeholder="Anamnese eingeben..."
-                      style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
-                    />
-                  ) : (
-                    <p className="whitespace-pre-line break-words">{medicalData.anamnese}</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold text-lg mb-2 text-teal-700">Befund</h3>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  {setMedicalData ? (
-                    <Textarea
-                      value={medicalData.befund}
-                      onChange={(e) => updateField('befund', e.target.value)}
-                      className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
-                      placeholder="Befund eingeben..."
-                      style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
-                    />
-                  ) : (
-                    <p className="whitespace-pre-line break-words">{medicalData.befund}</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold text-lg mb-2 text-teal-700">Diagnose</h3>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  {setMedicalData ? (
-                    <Textarea
-                      value={medicalData.diagnose}
-                      onChange={(e) => updateField('diagnose', e.target.value)}
-                      className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
-                      placeholder="Diagnose eingeben..."
-                      style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
-                    />
-                  ) : (
-                    <p className="whitespace-pre-line break-words">{medicalData.diagnose}</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold text-lg mb-2 text-teal-700">Weiteres Vorgehen</h3>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  {setMedicalData ? (
-                    <Textarea
-                      value={medicalData.weiteresVorgehen}
-                      onChange={(e) => updateField('weiteresVorgehen', e.target.value)}
-                      className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
-                      placeholder="Weiteres Vorgehen eingeben..."
-                      style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
-                    />
-                  ) : (
-                    <p className="whitespace-pre-line break-words">{medicalData.weiteresVorgehen}</p>
-                  )}
+                <div>
+                  <p><strong>Krankenkasse:</strong> {patientData.insuranceType}</p>
+                  <p><strong>Versichertennummer:</strong> {patientData.insuranceNumber}</p>
                 </div>
               </div>
             </div>
 
-            <div className="border-t pt-4 space-y-2">
-              <p className="text-sm">Mit freundlichen Grüßen</p>
-              <p className="font-semibold">Prof. Dr. Wölfl</p>
-              <p className="text-sm text-teal-600 underline">Facharzt für Orthopädische Chirurgie</p>
+            <div>
+              <h3 className="font-semibold text-lg mb-2 text-teal-700">Anamnese</h3>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.anamnese}
+                    onChange={(e) => updateField('anamnese', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
+                    placeholder="Anamnese eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+                  />
+                ) : (
+                  <p className="whitespace-pre-line break-words">{medicalData.anamnese}</p>
+                )}
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+
+            <div>
+              <h3 className="font-semibold text-lg mb-2 text-teal-700">Befund</h3>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.befund}
+                    onChange={(e) => updateField('befund', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
+                    placeholder="Befund eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+                  />
+                ) : (
+                  <p className="whitespace-pre-line break-words">{medicalData.befund}</p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold text-lg mb-2 text-teal-700">Diagnose</h3>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.diagnose}
+                    onChange={(e) => updateField('diagnose', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
+                    placeholder="Diagnose eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+                  />
+                ) : (
+                  <p className="whitespace-pre-line break-words">{medicalData.diagnose}</p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold text-lg mb-2 text-teal-700">Weiteres Vorgehen</h3>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                {setMedicalData ? (
+                  <Textarea
+                    value={medicalData.weiteresVorgehen}
+                    onChange={(e) => updateField('weiteresVorgehen', e.target.value)}
+                    className="min-h-[80px] border-none bg-transparent p-0 focus-visible:ring-0 resize-none w-full"
+                    placeholder="Weiteres Vorgehen eingeben..."
+                    style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+                  />
+                ) : (
+                  <p className="whitespace-pre-line break-words">{medicalData.weiteresVorgehen}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t pt-4 space-y-2">
+            <p className="text-sm">Mit freundlichen Grüßen</p>
+            <p className="font-semibold">Prof. Dr. Wölfl</p>
+            <p className="text-sm text-teal-600 underline">Facharzt für Orthopädische Chirurgie</p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };
