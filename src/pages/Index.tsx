@@ -52,7 +52,7 @@ const Index = () => {
 
   // IMPORTANT: For production, you should load this from an environment variable
   // or a backend proxy, NOT directly hardcode it in client-side code.
-  const OPENAI_API_KEY = "your_key";
+  const OPENAI_API_KEY = "your_secret_api_key";
 
   const handleGenerate = async () => {
     // Combine patientData and medicalData into a single prompt for the AI
