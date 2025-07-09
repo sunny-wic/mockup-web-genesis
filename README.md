@@ -2,13 +2,6 @@
 
 MedReport ist eine moderne Webanwendung zur schnellen und strukturierten Erstellung medizinischer Berichte mit Unterstützung durch Künstliche Intelligenz (OpenAI). Die App richtet sich an Ärzt:innen und medizinisches Fachpersonal, die ihre Dokumentation effizienter gestalten möchten.
 
-## Lovable Projekt
-Dieses Projekt wurde mit [Lovable](https://lovable.dev/) erstellt und kann auch direkt dort bearbeitet und weiterentwickelt werden:
-
-👉 [Zum Lovable-Projekt](https://lovable.dev/projects/ffc044d8-bf42-4f97-bb53-11602a27fb0a)
-
-Änderungen, die du in Lovable vornimmst, werden automatisch in dieses Repository übernommen (und umgekehrt).
-
 ## Features
 - **Eingabe von Patientendaten und medizinischen Informationen**
 - **Automatische Generierung von Anamnese, Befund, Diagnose und weiterem Vorgehen** durch KI
