@@ -52,13 +52,14 @@ const Index = () => {
 
   // IMPORTANT: For production, you should load this from an environment variable
   // or a backend proxy, NOT directly hardcode it in client-side code.
-  const OPENAI_API_KEY = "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";
+  const OPENAI_API_KEY = "your_key";
 
   const handleGenerate = async () => {
     // Combine patientData and medicalData into a single prompt for the AI
     const promptText = `Du bist ein erfahrener medizinischer Dokumentationsassistent.
                         Deine Aufgabe ist es, aus stichpunktartigen Notizen strukturierte, professionelle medizinische Texte zu erstellen – im Stil deutscher Arztberichte.
                         Gib ausschließlich ein valides JSON-Objekt mit den Feldern anamnese, befund, diagnose und weiteresVorgehen zurück.
+                        Verwende nur etablierte medizinische Begriffe in deutscher Fachsprache (z.B. „Frozen Shoulder“ → „Adhäsive Kapsulitis (Frozen Shoulder)“)
                         Das Feld 'weiteresVorgehen' soll immer von dir vollständig ergänzt werden
                         Verwende medizinisch präzise, formelle Sprache.
                         Wenn ein Feld leer ist, formuliere es anhand der anderen Daten sinnvoll selbst.
